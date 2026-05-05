@@ -529,6 +529,42 @@ static PyObject* PyEds_GetPropertyData(PyObject *Py_UNUSED(self), PyObject *args
     return pyPropertyData;
 }
 
+PyDoc_STRVAR(PyEds_SetPropertyPoint__doc__,
+"Sets property data for a propery which takes a EdsPoint.\n\n"
+":param EdsObject camera_or_image: The item object.\n"
+":param PropID property_id: The PropertyID.\n"
+":param int param: Specify an index in case there are two or\n"
+"\tmore values over the same ID.\n"
+":param Any data: The data to set.\n"
+":raises EdsError: Any of the sdk errors.");
+
+static PyObject* PyEds_SetPropertyPoint(PyObject *Py_UNUSED(self), PyObject *args) {
+	PyObject *pyObj;
+    unsigned long propertyID;
+    long param;
+    long x;
+	long y;
+
+    if (!PyArg_ParseTuple(args, "Oklll:EdsSetPropertyPoint", &pyObj, &propertyID, &param, &x, &y)) {
+        return nullptr;
+    }
+    PyEdsObject* edsObj = PyToEds(pyObj);
+    if (!edsObj) {
+        return nullptr;
+    }
+
+	EdsPoint point;
+	point.x = x;
+	point.y = y;
+
+    //unsigned long retVal(EdsGetPropertySize(edsObj->edsObj, propertyID, param, &dataType, &dataSize));
+    unsigned long dataSize = sizeof(point);
+    unsigned long retVal = EdsSetPropertyData(edsObj->edsObj, propertyID, param, dataSize, &point);
+    PyCheck_EDSERROR(retVal);
+
+    Py_RETURN_NONE;
+}
+
 
 PyDoc_STRVAR(PyEds_SetPropertyData__doc__,
 "Sets property data for the designated object.\n\n"
@@ -717,7 +753,7 @@ PyDoc_STRVAR(PyEds_GetPropertyDesc__doc__,
 static PyObject* PyEds_GetPropertyDesc(PyObject *Py_UNUSED(self), PyObject *args){
     PyObject* pyCam;
     unsigned long propertyID;
-    if (!PyArg_ParseTuple(args, "Ok:EdsSetObjectEventHandler", &pyCam, &propertyID)) {
+    if (!PyArg_ParseTuple(args, "Ok:EdsGetPropertyDesc", &pyCam, &propertyID)) {
         return nullptr;
     }
 
@@ -2285,6 +2321,8 @@ PyMethodDef methodTable[] = {
     // {"CreateStream", (PyCFunction) PyEds_CreateStream, METH_O, PyEds_CreateStream__doc__},
     {"GetEvent", (PyCFunction) PyEds_GetEvent, METH_NOARGS, PyEds_GetEvent__doc__},
     // {"SetFramePoint", (PyCFunction) PyEds_SetFramePoint, METH_VARARGS, PyEds_SetFramePoint__doc__},
+
+	{"SetPropertyPoint", (PyCFunction)  PyEds_SetPropertyPoint, METH_VARARGS, PyEds_SetPropertyPoint__doc__},
 
     {nullptr, nullptr, 0, nullptr} // Sentinel value ending the table
 };

@@ -120,6 +120,7 @@ class PropID(IntEnum):
     Evf_ClickWBCoeffs = 0x01000506
     EVF_RollingPitching = 0x01000544
     Evf_VisibleRect = 0x01000546
+    FocusPosition = 0x0100046e
     StillMovieDivideSetting = 0x01000470
     CardExtension = 0x01000471
     MovieCardExtension = 0x01000472
